@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
 
@@ -8,8 +9,6 @@ import css from './Notes.module.css';
 
 import SearchBox from '@/components/SearchBox/SearchBox';
 import Pagination from '@/components/Pagination/Pagination';
-import Modal from '@/components/Modal/Modal';
-import NoteForm from '@/components/NoteForm/NoteForm';
 import NoteList from '@/components/NoteList/NoteList';
 import Loader from '@/components/Loader/Loader';
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage';
@@ -27,7 +26,6 @@ export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState<number>(1);
   const [searchInput, setSearchInput] = useState<string>('');
   const [search, setSearch] = useState<string>('');
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const debounced = useDebouncedCallback((value: string) => {
     setPage(1);
@@ -63,24 +61,20 @@ export default function NotesClient({ tag }: NotesClientProps) {
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         )}
 
-        <button className={css.button} type="button" onClick={() => setIsModalOpen(true)}>
+        <Link href="/notes/action/create" className={css.button}>
           Create note +
-        </button>
+        </Link>
       </header>
 
       {isPending && <Loader />}
+
       {isError && !isPending && (
-        <ErrorMessage message="Something went wrong. Notes cannot be displayed" />
+        <ErrorMessage message="Something went wrong. Notes cannot be displayed." />
       )}
 
       {!isPending && !isError && notes.length > 0 && <NoteList notes={notes} />}
-      {!isPending && !isError && notes.length === 0 && <p>No notes found.</p>}
 
-      {isModalOpen && (
-        <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm onCancel={() => setIsModalOpen(false)} />
-        </Modal>
-      )}
+      {!isPending && !isError && notes.length === 0 && <p>No notes found.</p>}
     </div>
   );
 }
